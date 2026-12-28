@@ -1,0 +1,228 @@
+---
+// Bookish archival field-note card shown when clicking any 3D hotspot
+---
+
+<aside id="hotspot-modal" class="detail-drawer hidden" aria-live="polite" aria-hidden="true">
+  <div class="drawer-head">
+    <div>
+      <div id="modal-tag" class="drawer-tag">CHARACTER</div>
+      <h2 id="modal-title" class="drawer-title">Title</h2>
+      <div id="modal-jp" class="drawer-jp">タイトル</div>
+    </div>
+    <button id="modal-close" class="close-btn" type="button" aria-label="Close details">✕</button>
+  </div>
+
+  <p id="modal-desc" class="drawer-desc"></p>
+
+  <div class="swatch-section">
+    <div class="swatch-heading">ARCHIVAL COLOR PLATE</div>
+    <div id="modal-swatches" class="swatch-grid"></div>
+  </div>
+
+  <button id="modal-back" class="back-btn" type="button">← Return to Full Folio</button>
+</aside>
+
+<script>
+  import type { DioramaHotspot } from '../data/dioramaHotspots';
+
+  const drawer = document.getElementById('hotspot-modal');
+  const tagEl = document.getElementById('modal-tag');
+  const titleEl = document.getElementById('modal-title');
+  const jpEl = document.getElementById('modal-jp');
+  const descEl = document.getElementById('modal-desc');
+  const swatchesEl = document.getElementById('modal-swatches');
+  const closeBtn = document.getElementById('modal-close');
+  const backBtn = document.getElementById('modal-back');
+
+  const hideDrawer = () => {
+    drawer?.classList.add('hidden');
+    drawer?.setAttribute('aria-hidden', 'true');
+  };
+
+  window.addEventListener('diorama:select', (ev) => {
+    const spot = (ev as CustomEvent<DioramaHotspot | null>).detail;
+    if (!spot || !drawer) {
+      hideDrawer();
+      return;
+    }
+    if (tagEl) tagEl.textContent = spot.tag;
+    if (titleEl) titleEl.textContent = spot.title;
+    if (jpEl) jpEl.textContent = spot.jpTitle;
+    if (descEl) descEl.textContent = spot.description;
+    if (swatchesEl) {
+      swatchesEl.innerHTML = spot.swatches
+        .map(
+          (sw) => `
+            <div class="swatch-item">
+              <span class="swatch-dot" style="background:${sw.hex}"></span>
+              <span class="swatch-meta">
+                <strong>${sw.label}</strong>
+                <code>${sw.hex}</code>
+              </span>
+            </div>`
+        )
+        .join('');
+    }
+    drawer.classList.remove('hidden');
+    drawer.setAttribute('aria-hidden', 'false');
+  });
+
+  const handleReturn = () => {
+    hideDrawer();
+    window.dispatchEvent(new CustomEvent('diorama:reset'));
+  };
+
+  closeBtn?.addEventListener('click', handleReturn);
+  backBtn?.addEventListener('click', handleReturn);
+</script>
+
+<style>
+  .detail-drawer {
+    position: fixed;
+    left: 20px;
+    bottom: 54px;
+    width: min(370px, calc(100vw - 40px));
+    background: var(--bg-panel);
+    border: 1px solid var(--gold-border);
+    border-radius: 4px;
+    padding: 20px;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 16px 42px rgba(0, 0, 0, 0.62), inset 0 0 0 1px rgba(243, 231, 207, 0.06);
+    z-index: 16;
+    transition: opacity 0.28s ease, transform 0.28s ease;
+  }
+
+  .detail-drawer.hidden {
+    opacity: 0;
+    transform: translateY(14px);
+    pointer-events: none;
+  }
+
+  .drawer-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--gold-border-soft);
+  }
+
+  .drawer-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--gold-brass);
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+  }
+
+  .drawer-title {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--parchment);
+    line-height: 1.1;
+  }
+
+  .drawer-jp {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 12px;
+    color: var(--parchment-dim);
+    margin-top: 3px;
+  }
+
+  .close-btn {
+    background: transparent;
+    border: 1px solid var(--gold-border-soft);
+    color: var(--parchment-dim);
+    width: 28px;
+    height: 28px;
+    border-radius: 3px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .close-btn:hover {
+    color: var(--parchment);
+    border-color: var(--gold-brass);
+  }
+
+  .drawer-desc {
+    font-family: 'Lora', Georgia, serif;
+    font-size: 13.5px;
+    line-height: 1.62;
+    color: #ded1bc;
+    margin-bottom: 15px;
+  }
+
+  .swatch-heading {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--parchment-dim);
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+
+  .swatch-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  :global(.swatch-item) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(243, 231, 207, 0.04);
+    border: 1px solid rgba(216, 177, 106, 0.16);
+    border-radius: 3px;
+    padding: 6px 8px;
+  }
+
+  :global(.swatch-dot) {
+    width: 18px;
+    height: 18px;
+    border-radius: 3px;
+    border: 1px solid rgba(243, 231, 207, 0.32);
+    flex-shrink: 0;
+  }
+
+  :global(.swatch-meta) {
+    display: flex;
+    flex-direction: column;
+    font-size: 11px;
+    line-height: 1.25;
+  }
+
+  :global(.swatch-meta strong) {
+    font-family: 'Lora', Georgia, serif;
+    color: var(--parchment);
+    font-weight: 500;
+  }
+
+  :global(.swatch-meta code) {
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--parchment-dim);
+    font-size: 10px;
+  }
+
+  .back-btn {
+    width: 100%;
+    background: rgba(216, 177, 106, 0.14);
+    color: var(--parchment);
+    border: 1px solid var(--gold-border);
+    border-radius: 3px;
+    padding: 8px 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+
+  .back-btn:hover {
+    background: rgba(216, 177, 106, 0.25);
+    border-color: var(--gold-brass);
+  }
+</style>

@@ -1,0 +1,62 @@
+---
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'DOROHEDORO — Winter Folio 3D Diorama',
+  description = 'Interactive isometric 3D diorama of Dorohedoro Chapter 151 built with Blender & Three.js on Astro.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=IBM+Plex+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,500;1,400&family=Noto+Serif+JP:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    /* Bookish archival espresso, aged parchment & antique brass palette */
+    --bg-study: #1a1614;
+    --bg-panel: rgba(29, 24, 20, 0.88);
+    --gold-brass: #d8b16a;
+    --parchment: #f3e7cf;
+    --parchment-dim: #b6a58c;
+    --gold-border: rgba(216, 177, 106, 0.42);
+    --gold-border-soft: rgba(216, 177, 106, 0.22);
+    --amber-hearth: #e89852;
+    --rust-accent: #a64638;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html,
+  body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 42%, #241e1a 0%, #1a1614 68%, #13100e 100%);
+    color: var(--parchment);
+    font-family: 'Lora', Georgia, serif;
+    -webkit-font-smoothing: antialiased;
+  }
+</style>
